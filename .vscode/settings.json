@@ -1,0 +1,9 @@
+{
+	"java.project.referencedLibraries": [
+		"utility.jar"
+	],
+	"[java]": {
+        "editor.insertSpaces": false,
+        "editor.tabSize": 4
+	}
+}
