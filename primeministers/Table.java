@@ -104,7 +104,7 @@ public class Table extends Object
 	private BufferedImage picture(String aString)
 	{
 		File imageFile = new File(aString);
-		if (!imageFile.isDirectory()) { return null; }
+		if (!imageFile.isFile()) { return null; }
 		BufferedImage anImage = ImageUtility.readImage(imageFile);
 		return anImage;
 	}
