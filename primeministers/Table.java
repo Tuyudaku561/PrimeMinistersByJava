@@ -103,7 +103,10 @@ public class Table extends Object
 	 */
 	private BufferedImage picture(String aString)
 	{
-		return null;
+		File imageFile = new File(aString);
+		if (!imageFile.isDirectory()) { return null; }
+		BufferedImage anImage = ImageUtility.readImage(imageFile);
+		return anImage;
 	}
 
 	/**
