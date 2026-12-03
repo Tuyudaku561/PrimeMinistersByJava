@@ -1,6 +1,7 @@
 {
 	"java.project.referencedLibraries": [
-		"utility.jar"
+		"utility.jar",
+		"condition.jar",
 	],
 	"[java]": {
         "editor.insertSpaces": false,
