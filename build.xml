@@ -3,8 +3,9 @@
 <project name="CSV2HTML" default="all" basedir=".">
 
 	<property name="homedir" value="${user.home}" />
-	<property name="package" value="csv2html" />
+	<property name="package" value="primeministers" />
 	<property name="utility" value="utility" />
+	<property name="condition" value="condition" />
 	<property name="packagenames" value="${package},${utility}" />
 	<property name="destdir" value="./Classes" />
 	<property name="docdir" value="./JavaDoc" />
@@ -35,6 +36,7 @@
 			<classpath>
 				<pathelement location="." />
 				<pathelement location="${utility}.jar" />
+				<pathelement location="${condition}.jar" />
 			</classpath>
 		</javac>
 		<exec executable="date" spawn="false" />
@@ -46,6 +48,7 @@
 			basedir="${destdir}"
 			manifest="${package}.mf">
 			<zipfileset src="${utility}.jar" />
+			<zipfileset src="${condition}.jar" />
 		</jar>
 		<exec executable="date" spawn="false" />
 	</target>
@@ -102,6 +105,7 @@
 			<classpath>
 				<pathelement location="." />
 				<pathelement location="${utility}.jar" />
+				<pathelement location="${condition}.jar" />
 			</classpath>
 		</javadoc>
 		<exec executable="open">
