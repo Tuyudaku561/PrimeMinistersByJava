@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import utility.ImageUtility;
 
+import condition.Condition;
+import condition.ValueHolder;
+
 /**
  * 表：情報テーブル。
  */
@@ -103,7 +106,15 @@ public class Table extends Object
 	 */
 	private BufferedImage picture(String aString)
 	{
-		return null;
+		File imageFile = new File(aString);
+		ValueHolder<BufferedImage> result = new ValueHolder<>();
+
+		new Condition(() -> imageFile.isFile())
+			.ifTrue(
+				condition -> result.set(ImageUtility.readImage(aString))
+			);
+
+		return result.get();
 	}
 
 	/**
