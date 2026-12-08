@@ -68,7 +68,24 @@ public abstract class IO extends Object {
 	 * @return HTML内に記述できる正式な文字列
 	 */
 	public static String htmlCanonicalString(String aString) {
-		return null;
+		Map<String, String> replacements = new HashMap<>();
+		replacements.put(">", "&gt;");
+		replacements.put("<", "&lt;");
+		replacements.put("\"", "&quot;");
+		replacements.put(" ", "&nbsp;");
+		replacements.put("\t", "");
+		replacements.put("\r", "");
+		replacements.put("\n", "<br>");
+		replacements.put("\f", "");
+
+		String text = aString;
+
+		for (Map.Entry<String, String> entry : replacements.entrySet()) {
+			text = text.replace(entry.getKey(), entry.getValue());
+		}
+		text = text.replace("&", "&amp;");
+
+		return text;
 	}
 
 	/**
