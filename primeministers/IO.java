@@ -5,6 +5,10 @@ import java.net.URL;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Iterator;
+
+import condition.Condition;
+import condition.ValueHolder;
 import utility.StringUtility;
 
 /**
@@ -78,14 +82,16 @@ public abstract class IO extends Object {
 		replacements.put("\n", "<br>");
 		replacements.put("\f", "");
 
-		String text = aString;
+		ValueHolder<String> text = new ValueHolder<>(aString);
+		text.set(text.get().replace("&", "&amp;"));
 
-		text = text.replace("&", "&amp;");
-		for (Map.Entry<String, String> entry : replacements.entrySet()) {
-			text = text.replace(entry.getKey(), entry.getValue());
-		}
+		Iterator<Map.Entry<String, String>> entries = replacements.entrySet().iterator();
+		new Condition(() -> entries.hasNext()).whileTrue(condition -> {
+			Map.Entry<String, String> entry = entries.next();
+			text.setDo(value -> value.replace(entry.getKey(), entry.getValue()));
+		});
 
-		return text;
+		return text.get();
 	}
 
 	/**
