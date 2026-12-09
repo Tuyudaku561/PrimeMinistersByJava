@@ -80,10 +80,10 @@ public abstract class IO extends Object {
 
 		String text = aString;
 
+		text = text.replace("&", "&amp;");
 		for (Map.Entry<String, String> entry : replacements.entrySet()) {
 			text = text.replace(entry.getKey(), entry.getValue());
 		}
-		text = text.replace("&", "&amp;");
 
 		return text;
 	}
