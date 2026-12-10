@@ -5,6 +5,10 @@ import java.net.URL;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Iterator;
+
+import condition.Condition;
+import condition.ValueHolder;
 import utility.StringUtility;
 
 /**
@@ -68,7 +72,26 @@ public abstract class IO extends Object {
 	 * @return HTML内に記述できる正式な文字列
 	 */
 	public static String htmlCanonicalString(String aString) {
-		return null;
+		Map<String, String> replacements = new HashMap<>();
+		replacements.put(">", "&gt;");
+		replacements.put("<", "&lt;");
+		replacements.put("\"", "&quot;");
+		replacements.put(" ", "&nbsp;");
+		replacements.put("\t", "");
+		replacements.put("\r", "");
+		replacements.put("\n", "<br>");
+		replacements.put("\f", "");
+
+		ValueHolder<String> text = new ValueHolder<>(aString);
+		text.set(text.get().replace("&", "&amp;"));
+
+		Iterator<Map.Entry<String, String>> entries = replacements.entrySet().iterator();
+		new Condition(() -> entries.hasNext()).whileTrue(condition -> {
+			Map.Entry<String, String> entry = entries.next();
+			text.setDo(value -> value.replace(entry.getKey(), entry.getValue()));
+		});
+
+		return text.get();
 	}
 
 	/**
