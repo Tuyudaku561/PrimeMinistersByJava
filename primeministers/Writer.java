@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Calendar;
@@ -91,8 +92,16 @@ public class Writer extends IO
 	public void writeFooterOn(BufferedWriter aWriter)
 	{
 		try{
+		Calendar now = Calendar.getInstance();
+		int year = now.get(Calendar.YEAR);
+        int month = now.get(Calendar.MONTH) + 1; 
+        int day = now.get(Calendar.DATE);
+        int hour = now.get(Calendar.HOUR_OF_DAY); 
+        int minute = now.get(Calendar.MINUTE);
+        int second = now.get(Calendar.SECOND);
+		String dateTime = String.format("%04d/%02d/%02d %02d:%02d:%02d", year, month, day, hour, minute, second);
 		aWriter.write("<hr>");
-		aWriter.write("<div class='right-small'>Created by AOKI Atsushi (CSV2HTML written by Python) 2017/01/11 17:34:25</div>");
+		aWriter.write("<div class='right-small'>Created by MIYAGAWA Ryo, INOUE Genki, KOJIMA kazuya  (CSV2HTML written by Java) "+dateTime+"</div>");
 		}
 		catch (UnsupportedEncodingException | FileNotFoundException anException) { anException.printStackTrace(); }
 		catch (IOException anException) { anException.printStackTrace(); }
