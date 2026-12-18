@@ -60,11 +60,18 @@ public class Downloader extends IO
 	public void downloadCSV()
 	{
 		String csvUrl = this.attributes().csvUrl();
-		File csvFile = new File(this.csvFilePath());
-		this.downloadFile(csvUrl, csvFile);
+		String targetUrl = csvUrl.replaceFirst("^http://", "https://");
+		List<String> csvLines = IO.readTextFromURL(targetUrl);
 
-		new Condition(() -> !csvFile.isFile() || csvFile.length() == 0L)
-			.ifTrue(condition -> System.err.println("CSVのダウンロードに失敗しました: " + csvUrl));
+		new Condition(() -> csvLines != null && !csvLines.isEmpty())
+			.ifThenElse(
+				condition -> {
+					File csvFile = new File(this.csvFilePath());
+					this.ensureParentDirectory(csvFile);
+					IO.writeText(csvLines, csvFile);
+				},
+				condition -> System.err.println("CSVのダウンロードに失敗しました: " + targetUrl)
+			);
 
 		return;
 	}
