@@ -54,24 +54,17 @@ public class Downloader extends IO
 
 		return this.attributes().baseDirectory() + fileName.get();
 	}
-
 	/**
 	 * CSVファイルをダウンロードしてローカルに保存する。
 	 */
 	public void downloadCSV()
 	{
 		String csvUrl = this.attributes().csvUrl();
-		List<String> csvLines = IO.readTextFromURL(csvUrl);
+		File csvFile = new File(this.csvFilePath());
+		this.downloadFile(csvUrl, csvFile);
 
-		new Condition(() -> csvLines != null && !csvLines.isEmpty())
-			.ifThenElse(
-				condition -> {
-					File csvFile = new File(this.csvFilePath());
-					this.ensureParentDirectory(csvFile);
-					IO.writeText(csvLines, csvFile);
-				},
-				condition -> System.err.println("CSVのダウンロードに失敗しました: " + csvUrl)
-			);
+		new Condition(() -> !csvFile.isFile() || csvFile.length() == 0L)
+			.ifTrue(condition -> System.err.println("CSVのダウンロードに失敗しました: " + csvUrl));
 
 		return;
 	}
