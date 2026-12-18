@@ -16,7 +16,7 @@ install:
 doc:
 	$(ANT) doc
 
-#zip:
-#	$(ANT) zip
+zip:
+	$(ANT) zip
 zip: clean
 	(cd ../ ; zip -r ./$(ARCHIVE).zip ./$(ARCHIVE)/)
