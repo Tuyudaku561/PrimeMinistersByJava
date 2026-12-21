@@ -3,7 +3,7 @@ package primeministers;
 import java.io.File;
 import java.net.URL;
 import java.util.List;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Iterator;
 
@@ -72,15 +72,15 @@ public abstract class IO extends Object {
 	 * @return HTML内に記述できる正式な文字列
 	 */
 	public static String htmlCanonicalString(String aString) {
-		Map<String, String> replacements = new HashMap<>();
+		Map<String, String> replacements = new LinkedHashMap<>();
 		replacements.put(">", "&gt;");
 		replacements.put("<", "&lt;");
 		replacements.put("\"", "&quot;");
 		replacements.put(" ", "&nbsp;");
 		replacements.put("\t", "");
 		replacements.put("\r", "");
-		replacements.put("\n", "<br>");
 		replacements.put("\f", "");
+		replacements.put("\n", "<br>");
 
 		ValueHolder<String> text = new ValueHolder<>(aString);
 		text.set(text.get().replace("&", "&amp;"));

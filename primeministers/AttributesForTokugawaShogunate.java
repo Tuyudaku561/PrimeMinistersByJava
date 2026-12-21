@@ -62,8 +62,8 @@ public class AttributesForTokugawaShogunate extends Attributes
 	 */
 	public String csvUrl()
 	{
-		return this.baseUrl() + "TokugawaShogunate.csv";
-		// return this.baseUrl() + "TokugawaShogunate2.csv";
+		// return this.baseUrl() + "TokugawaShogunate.csv";
+		return this.baseUrl() + "TokugawaShogunate2.csv";
 	}
 
 	/**
