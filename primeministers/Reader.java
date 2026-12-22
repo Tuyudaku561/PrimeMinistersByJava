@@ -1,5 +1,9 @@
 package primeministers;
 
+import condition.Condition;
+import condition.Interval;
+import condition.ValueHolder;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,10 +31,9 @@ public class Reader extends IO
 	{
 		List<String> csvLines = IO.readTextFromFile(this.filename);
 		List<List<String>> records = this.parseCsv(String.join("\n", csvLines));
-		if (records.isEmpty())
-		{
+		new Condition(records::isEmpty).ifTrue(condition -> {
 			throw new IllegalArgumentException("CSVファイルにヘッダがありません: " + this.filename);
-		}
+		});
 
 		// 1行目（インデックス0）を属性名（ヘッダ）としてテーブルのAttributesに設定
 		Attributes attributes = this.table().attributes();
@@ -38,12 +41,15 @@ public class Reader extends IO
 		attributes.names().addAll(records.get(0));
 
 		// 2行目以降をTupleにしてテーブルに追加
-		for (int rowIndex = 1; rowIndex < records.size(); rowIndex++)
-		{
+		new Interval<Integer>(
+			1,
+			rowIndex -> rowIndex < records.size(),
+			rowIndex -> rowIndex + 1
+		).forEach(rowIndex -> {
 			List<String> values = records.get(rowIndex);
-			if (values.size() == 1 && values.get(0).isEmpty()) { continue; }
-			this.table().add(new Tuple(attributes, values));
-		}
+			new Condition(() -> values.size() != 1 || !values.get(0).isEmpty())
+				.ifTrue(condition -> this.table().add(new Tuple(attributes, values)));
+		});
 
 		return;
 	}
@@ -56,67 +62,52 @@ public class Reader extends IO
 	private List<List<String>> parseCsv(String csvString)
 	{
 		List<List<String>> records = new ArrayList<>();
-		List<String> record = new ArrayList<>();
+		ValueHolder<List<String>> record = new ValueHolder<>(new ArrayList<>());
 		StringBuilder field = new StringBuilder();
-		boolean quoted = false;
+		ValueHolder<Boolean> quoted = new ValueHolder<>(false);
+		ValueHolder<Integer> index = new ValueHolder<>(0);
 
-		for (int index = 0; index < csvString.length(); index++)
-		{
-			char character = csvString.charAt(index);
-			if (quoted)
-			{
-				if (character == '"')
-				{
-					if (index + 1 < csvString.length() && csvString.charAt(index + 1) == '"')
-					{
-						field.append('"');
-						index++;
-					}
-					else
-					{
-						quoted = false;
-					}
-				}
-				else
-				{
+		new Condition(() -> index.get() < csvString.length()).whileTrue(condition -> {
+			char character = csvString.charAt(index.get());
+			new Condition(quoted::get).ifThenElse(isQuoted -> {
+				new Condition(() -> character == '"').ifThenElse(doubleQuote -> {
+					new Condition(() -> index.get() + 1 < csvString.length() && csvString.charAt(index.get() + 1) == '"')
+						.ifThenElse(escapedQuote -> {
+							field.append('"');
+							index.setDo(value -> value + 1);
+						}, closingQuote -> quoted.set(false));
+				}, otherQuotedCharacter -> {
 					field.append(character);
-				}
-			}
-			else if (character == '"' && field.length() == 0)
-			{
-				quoted = true;
-			}
-			else if (character == ',')
-			{
-				record.add(field.toString());
-				field.setLength(0);
-			}
-			else if (character == '\r' || character == '\n')
-			{
-				record.add(field.toString());
-				records.add(record);
-				record = new ArrayList<>();
-				field.setLength(0);
-				if (character == '\r' && index + 1 < csvString.length() && csvString.charAt(index + 1) == '\n')
-				{
-					index++;
-				}
-			}
-			else
-			{
-				field.append(character);
-			}
-		}
+				});
+			}, unquoted -> {
+				new Condition(() -> character == '"' && field.length() == 0).ifThenElse(openingQuote -> {
+					quoted.set(true);
+				}, notOpeningQuote -> {
+					new Condition(() -> character == ',').ifThenElse(comma -> {
+						record.get().add(field.toString());
+						field.setLength(0);
+					}, notComma -> {
+						new Condition(() -> character == '\r' || character == '\n').ifThenElse(lineEnding -> {
+							record.get().add(field.toString());
+							records.add(record.get());
+							record.set(new ArrayList<>());
+							field.setLength(0);
+							new Condition(() -> character == '\r' && index.get() + 1 < csvString.length() && csvString.charAt(index.get() + 1) == '\n')
+								.ifTrue(carriageReturnLineFeed -> index.setDo(value -> value + 1));
+						}, otherCharacter -> field.append(character));
+					});
+				});
+			});
+			index.setDo(value -> value + 1);
+		});
 
-		if (quoted)
-		{
+		new Condition(quoted::get).ifTrue(condition -> {
 			throw new IllegalArgumentException("CSVの引用符が閉じられていません: " + this.filename);
-		}
-		if (field.length() > 0 || !record.isEmpty())
-		{
-			record.add(field.toString());
-			records.add(record);
-		}
+		});
+		new Condition(() -> field.length() > 0 || !record.get().isEmpty()).ifTrue(condition -> {
+			record.get().add(field.toString());
+			records.add(record.get());
+		});
 
 		return records;
 	}

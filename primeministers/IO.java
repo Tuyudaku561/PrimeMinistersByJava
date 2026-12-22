@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Iterator;
 
 import condition.Condition;
+import condition.Interval;
 import condition.ValueHolder;
 import utility.StringUtility;
 
@@ -48,19 +49,18 @@ public abstract class IO extends Object {
 	 * @param aFile ファイルやディレクトリ
 	 */
 	public static void deleteFileOrDirectory(File aFile) {
-		if (!aFile.exists()) {
-			return;
-		}
-		if (aFile.isFile()) {
-			aFile.delete();
-		}
-		if (aFile.isDirectory()) {
-			File[] files = aFile.listFiles();
-			for (File each : files) {
-				IO.deleteFileOrDirectory(each);
-			}
-			aFile.delete();
-		}
+		new Condition(aFile::exists).ifTrue(condition -> {
+			new Condition(aFile::isFile).ifTrue(file -> aFile.delete());
+			new Condition(aFile::isDirectory).ifTrue(directory -> {
+				File[] files = aFile.listFiles();
+				new Interval<Integer>(
+					0,
+					index -> index < files.length,
+					index -> index + 1
+				).forEach(index -> IO.deleteFileOrDirectory(files[index]));
+				aFile.delete();
+			});
+		});
 
 		return;
 	}

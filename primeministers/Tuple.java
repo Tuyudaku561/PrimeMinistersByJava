@@ -1,5 +1,8 @@
 package primeministers;
 
+import condition.Condition;
+import condition.Interval;
+
 import java.util.List;
 
 /**
@@ -51,14 +54,16 @@ public class Tuple extends Object
 		Class<?> aClass = this.getClass();
 		aBuffer.append(aClass.getName());
 		aBuffer.append("[");
-		int index = 0;
-		for (String aString : this.values())
-		{
-			if (index != 0) { aBuffer.append(","); }
+		List<String> values = this.values();
+		new Interval<Integer>(
+			0,
+			index -> index < values.size(),
+			index -> index + 1
+		).forEach(index -> {
+			new Condition(() -> index != 0).ifTrue(condition -> aBuffer.append(","));
 			aBuffer.append(this.attributes().at(index));
-			aBuffer.append("(" + aString + ")");
-			index++;
-		}
+			aBuffer.append("(" + values.get(index) + ")");
+		});
 		aBuffer.append("]");
 
 		return aBuffer.toString();

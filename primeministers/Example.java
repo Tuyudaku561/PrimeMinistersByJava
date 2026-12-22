@@ -1,5 +1,7 @@
 package primeministers;
 
+import condition.Interval;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,10 +21,11 @@ public class Example extends Object
 		classes.add(AttributesForPrimeMinisters.class);
 		classes.add(AttributesForTokugawaShogunate.class);
 
-		for (Class<? extends Attributes> classOfAttributes : classes)
-		{
-			Translator.perform(classOfAttributes);
-		}
+		new Interval<Integer>(
+			0,
+			index -> index < classes.size(),
+			index -> index + 1
+		).forEach(index -> Translator.perform(classes.get(index)));
 
 		return;
 	}
