@@ -1,6 +1,7 @@
 package primeministers;
 
-import java.io.File;
+import condition.Condition;
+import condition.Interval;
 
 /**
  * 属性リスト：徳川幕府の情報テーブルを入出力する際の属性情報を記憶。
@@ -15,16 +16,28 @@ public class AttributesForTokugawaShogunate extends Attributes
 	{
 		super();
 
-		if (aString.compareTo("input") == 0)
-		{
+		new Condition(() -> aString.compareTo("input") == 0).ifTrue(condition -> {
 			String[] aCollection = new String[] { "no", "name", "kana", "period", "family", "rank", "image", "thumbnail", "former", "cemetery" };
-			for (String each : aCollection) { this.keys().add(each); this.names().add(new String()); }
-		}
-		if (aString.compareTo("output") == 0)
-		{
+			new Interval<Integer>(
+				0,
+				index -> index < aCollection.length,
+				index -> index + 1
+			).forEach(index -> {
+				this.keys().add(aCollection[index]);
+				this.names().add(new String());
+			});
+		});
+		new Condition(() -> aString.compareTo("output") == 0).ifTrue(condition -> {
 			String[] aCollection = new String[] { "no", "name", "kana", "period", "days", "family", "rank", "image", "former", "cemetery" };
-			for (String each : aCollection) { this.keys().add(each); this.names().add(new String()); }
-		}
+			new Interval<Integer>(
+				0,
+				index -> index < aCollection.length,
+				index -> index + 1
+			).forEach(index -> {
+				this.keys().add(aCollection[index]);
+				this.names().add(new String());
+			});
+		});
 
 		return;
 	}
