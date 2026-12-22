@@ -7,6 +7,7 @@ import java.util.List;
 import utility.ImageUtility;
 
 import condition.Condition;
+import condition.Interval;
 import condition.ValueHolder;
 
 /**
@@ -87,14 +88,20 @@ public class Table extends Object
 	 */
 	public List<BufferedImage> images()
 	{
-		if (this.images != null) { return this.images; }
-		this.images = new ArrayList<BufferedImage>();
-		for (Tuple aTuple : this.tuples())
-		{
-			String aString = aTuple.values().get(aTuple.attributes().indexOfImage());
-			BufferedImage anImage = this.picture(aString);
-			this.images.add(anImage);
-		}
+		new Condition(() -> this.images == null).ifTrue(condition -> {
+			this.images = new ArrayList<BufferedImage>();
+			List<Tuple> tuples = this.tuples();
+			new Interval<Integer>(
+				0,
+				index -> index < tuples.size(),
+				index -> index + 1
+			).forEach(index -> {
+				Tuple aTuple = tuples.get(index);
+				String aString = aTuple.values().get(aTuple.attributes().indexOfImage());
+				BufferedImage anImage = this.picture(aString);
+				this.images.add(anImage);
+			});
+		});
 
 		return this.images;
 	}
@@ -123,14 +130,20 @@ public class Table extends Object
 	 */
 	public List<BufferedImage> thumbnails()
 	{
-		if (thumbnails != null) { return this.thumbnails; }
-		this.thumbnails = new ArrayList<BufferedImage>();
-		for (Tuple aTuple : this.tuples())
-		{
-			String aString = aTuple.values().get(aTuple.attributes().indexOfThumbnail());
-			BufferedImage anImage = this.picture(aString);
-			this.thumbnails.add(anImage);
-		}
+		new Condition(() -> this.thumbnails == null).ifTrue(condition -> {
+			this.thumbnails = new ArrayList<BufferedImage>();
+			List<Tuple> tuples = this.tuples();
+			new Interval<Integer>(
+				0,
+				index -> index < tuples.size(),
+				index -> index + 1
+			).forEach(index -> {
+				Tuple aTuple = tuples.get(index);
+				String aString = aTuple.values().get(aTuple.attributes().indexOfThumbnail());
+				BufferedImage anImage = this.picture(aString);
+				this.thumbnails.add(anImage);
+			});
+		});
 
 		return this.thumbnails;
 	}
@@ -146,11 +159,15 @@ public class Table extends Object
 		aBuffer.append(aClass.getName());
 		aBuffer.append("[");
 		aBuffer.append(this.attributes());
-		for (Tuple aTuple : this.tuples())
-		{
+		List<Tuple> tuples = this.tuples();
+		new Interval<Integer>(
+			0,
+			index -> index < tuples.size(),
+			index -> index + 1
+		).forEach(index -> {
 			aBuffer.append(",");
-			aBuffer.append(aTuple);
-		}
+			aBuffer.append(tuples.get(index));
+		});
 		aBuffer.append("]");
 
 		return aBuffer.toString();
@@ -162,8 +179,8 @@ public class Table extends Object
 	 */
 	public List<Tuple> tuples()
 	{
-		if (this.tuples != null) { return this.tuples; }
-		this.tuples = new ArrayList<Tuple>();
+		new Condition(() -> this.tuples == null)
+			.ifTrue(condition -> this.tuples = new ArrayList<Tuple>());
 
 		return this.tuples;
 	}
