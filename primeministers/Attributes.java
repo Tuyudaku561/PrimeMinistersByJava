@@ -1,5 +1,9 @@
 package primeministers;
 
+import condition.Condition;
+import condition.Interval;
+import condition.ValueHolder;
+
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -46,10 +50,11 @@ abstract class Attributes extends Object
 	 */
 	protected String at(int index)
 	{
-		String aString = this.nameAt(index);
-		if (aString.length() < 1) { aString = this.keyAt(index); }
+		ValueHolder<String> aString = new ValueHolder<String>(this.nameAt(index));
+		new Condition(() -> aString.get().length() < 1)
+			.ifTrue(condition -> aString.set(this.keyAt(index)));
 
-		return aString;
+		return aString.get();
 	}
 
 	/**
@@ -73,22 +78,23 @@ abstract class Attributes extends Object
 	{
 		// ベースとなるディレクトリ（ページを生成するためのフォルダ）の記憶が水に流されるまで
 		// シングルトン（1回だけ）であることを保証する。
-		if (Attributes.baseDirectory != null) { return Attributes.baseDirectory; }
+		new Condition(() -> Attributes.baseDirectory == null).ifTrue(condition -> {
+			Date aDate = new Date();
+			// SimpleDateFormat aFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+			SimpleDateFormat aFormat = new SimpleDateFormat("yyyyMMdd");
+			String dateString = aFormat.format(aDate);
 
-		Date aDate = new Date();
-		// SimpleDateFormat aFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-		SimpleDateFormat aFormat = new SimpleDateFormat("yyyyMMdd");
-		String dateString = aFormat.format(aDate);
+			String aString = System.getProperty("user.home");
+			aString = aString + File.separator + "Desktop";
+			aString = aString + File.separator + "CSV2HTML_" + kindString + "_" + dateString;
+			File aDirectory = new File(aString);
+			// ページのためのディレクトリが存在するならば消去しておく。
+			new Condition(aDirectory::exists)
+				.ifTrue(existingDirectory -> IO.deleteFileOrDirectory(aDirectory));
+			aDirectory.mkdirs();
 
-		String aString = System.getProperty("user.home");
-		aString = aString + File.separator + "Desktop";
-		aString = aString + File.separator + "CSV2HTML_" + kindString + "_" + dateString;
-		File aDirectory = new File(aString);
-		// ページのためのディレクトリが存在するならば消去しておく。
-		if (aDirectory.exists()) { IO.deleteFileOrDirectory(aDirectory); }
-		aDirectory.mkdirs();
-
-		Attributes.baseDirectory = aDirectory.getPath() + File.separator;
+			Attributes.baseDirectory = aDirectory.getPath() + File.separator;
+		});
 
 		return Attributes.baseDirectory;
 	}
@@ -131,14 +137,15 @@ abstract class Attributes extends Object
 	 */
 	protected int indexOf(String aString)
 	{
-		int index = 0;
-		for (String aKey : this.keys)
-		{
-			if (aString.compareTo(aKey) == 0) { return index; }
-			index++;
-		}
+		ValueHolder<Integer> foundIndex = new ValueHolder<Integer>(-1);
+		new Interval<Integer>(
+			0,
+			index -> index < this.keys.size() && foundIndex.get() < 0,
+			index -> index + 1
+		).forEach(index -> new Condition(() -> aString.compareTo(this.keys.get(index)) == 0)
+			.ifTrue(condition -> foundIndex.set(index)));
 
-		return -1;
+		return foundIndex.get();
 	}
 
 	/**
@@ -249,10 +256,11 @@ abstract class Attributes extends Object
 	public void names(List<String> aCollection)
 	{
 		List<String> aList = new ArrayList<String>();
-		for (String aString : aCollection)
-		{
-			aList.add(aString);
-		}
+		new Interval<Integer>(
+			0,
+			index -> index < aCollection.size(),
+			index -> index + 1
+		).forEach(index -> aList.add(aCollection.get(index)));
 		this.names = aList;
 
 		return;
@@ -283,11 +291,14 @@ abstract class Attributes extends Object
 		Class<?> aClass = this.getClass();
 		aBuffer.append(aClass.getName());
 		aBuffer.append("[");
-		for (int index = 0; index < this.size(); index++)
-		{
-			if (index != 0) { aBuffer.append(","); }
+		new Interval<Integer>(
+			0,
+			index -> index < this.size(),
+			index -> index + 1
+		).forEach(index -> {
+			new Condition(() -> index != 0).ifTrue(condition -> aBuffer.append(","));
 			aBuffer.append(this.at(index));
-		}
+		});
 		aBuffer.append("]");
 
 		return aBuffer.toString();
